@@ -1,0 +1,10 @@
+@model MiniPay.Domain.Entidades.Cliente
+@{ ViewData["Title"] = "Cliente"; }
+<div class="page-header">
+    <div><h1 class="page-title">@Model.Nome</h1><p class="page-subtitle">Informações cadastrais do cliente.</p></div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Index">← Voltar</a>
+        <a class="btn btn-primary" asp-controller="Cobrancas" asp-action="Criar" asp-route-clienteId="@Model.Id">+ Criar cobrança</a>
+    </div>
+</div>
+<div class="card"><div class="card-body"><dl class="row detail-list mb-0"><dt class="col-sm-3">E-mail</dt><dd class="col-sm-9">@Model.Email</dd><dt class="col-sm-3">Documento</dt><dd class="col-sm-9">@(Model.Documento?.Formatado ?? "Não informado")</dd><dt class="col-sm-3">Telefone</dt><dd class="col-sm-9">@(Model.Telefone ?? "Não informado")</dd><dt class="col-sm-3">Cadastro</dt><dd class="col-sm-9">@Model.CriadoEm.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd></dl></div></div>

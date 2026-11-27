@@ -1,0 +1,9 @@
+@model MiniPay.Application.Modelos.CobrancaEntrada
+@{ ViewData["Title"] = "Nova cobrança"; }
+<div class="page-header"><div><h1 class="page-title">Nova cobrança</h1><p class="page-subtitle">Defina o cliente, a descrição e o valor.</p></div></div>
+<form method="post" class="card form-card"><div class="card-body"><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="ClienteId" class="form-label"></label><select asp-for="ClienteId" asp-items="ViewBag.Clientes" class="form-select"><option value="">Selecione</option></select><span asp-validation-for="ClienteId" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Descricao" class="form-label"></label><input asp-for="Descricao" class="form-control" /><span asp-validation-for="Descricao" class="text-danger"></span></div>
+<div class="row"><div class="col-md-6 mb-3"><label asp-for="Valor" class="form-label"></label><input asp-for="Valor" class="form-control" inputmode="decimal" min="0.10" max="50000" step="0.01" /><span asp-validation-for="Valor" class="text-danger"></span></div><div class="col-md-6 mb-3"><label asp-for="VencimentoEm" class="form-label"></label><input asp-for="VencimentoEm" class="form-control" /></div></div>
+<div class="form-actions"><button class="btn btn-primary">Criar cobrança</button><a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a></div></div></form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,7 @@
+@model IReadOnlyList<MiniPay.Domain.Entidades.Cliente>
+@{ ViewData["Title"] = "Clientes"; }
+<div class="page-header"><div><h1 class="page-title">Clientes</h1><p class="page-subtitle">Gerencie as pessoas e empresas cadastradas.</p></div><a class="btn btn-primary" asp-action="Criar">+ Novo cliente</a></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Cliente</th><th>Documento</th><th>Cadastro</th><th></th></tr></thead><tbody>
+@if (Model.Count == 0) { <tr><td colspan="4" class="empty-state"><span class="empty-icon">+</span>Nenhum cliente cadastrado.</td></tr> }
+@foreach (var cliente in Model) { <tr><td><div class="client-name">@cliente.Nome</div><div class="client-email">@cliente.Email</div></td><td>@(cliente.Documento?.Formatado ?? "Não informado")</td><td class="cell-muted">@cliente.CriadoEm.ToLocalTime().ToString("dd/MM/yyyy")</td><td class="text-end"><a class="action-link" asp-action="Detalhes" asp-route-id="@cliente.Id">Ver detalhes →</a></td></tr> }
+</tbody></table></div></div>

@@ -1,0 +1,54 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MiniPay</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/MiniPay.Web.styles.css" asp-append-version="true" />
+</head>
+<body>
+@{ var controladorAtual = ViewContext.RouteData.Values["controller"]?.ToString(); }
+<div class="app-shell">
+    <header>
+        <nav class="navbar navbar-expand-md app-navbar">
+            <div class="container content-wrap">
+                <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Inicio" asp-action="Index"><span class="brand-mark">M</span>MiniPay</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse">
+                    <ul class="navbar-nav ms-md-4 me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link @(controladorAtual == "Inicio" ? "active" : "")" asp-area="" asp-controller="Inicio" asp-action="Index">Início</a>
+                        </li>
+                        <li class="nav-item"><a class="nav-link @(controladorAtual == "Clientes" ? "active" : "")" asp-controller="Clientes" asp-action="Index">Clientes</a></li>
+                        <li class="nav-item"><a class="nav-link @(controladorAtual == "Cobrancas" ? "active" : "")" asp-controller="Cobrancas" asp-action="Index">Cobranças</a></li>
+                        <li class="nav-item"><a class="nav-link @(controladorAtual == "Pagamentos" ? "active" : "")" asp-controller="Pagamentos" asp-action="Index">Pagamentos</a></li>
+                    </ul>
+                    <span class="sandbox-pill"><span class="sandbox-dot"></span>SANDBOX</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container content-wrap app-main">
+        <main role="main">
+            @if (TempData["Sucesso"] is string sucesso) { <div class="alert alert-success">@sucesso</div> }
+            @if (TempData["Erro"] is string erro) { <div class="alert alert-danger">@erro</div> }
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="app-footer">
+        <div class="container content-wrap d-flex justify-content-between flex-wrap gap-2">
+            <span>&copy; 2026 MiniPay</span><span>Pagamentos simples, seguros e transparentes.</span>
+        </div>
+    </footer>
+</div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

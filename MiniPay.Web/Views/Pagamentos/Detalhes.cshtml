@@ -1,0 +1,15 @@
+@model MiniPay.Domain.Entidades.Pagamento
+@{ ViewData["Title"] = "Pagamento"; var classe = $"status-{Model.Situacao.ToString().ToLowerInvariant()}"; }
+<div class="page-header"><div><h1 class="page-title">Detalhes do pagamento</h1><p class="page-subtitle">Informações e histórico da transação.</p></div><a class="btn btn-outline-secondary" asp-action="Index">← Voltar</a></div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card mb-4"><div class="card-body"><div class="d-flex justify-content-between align-items-start mb-4"><div><div class="metric-label">Valor da transação</div><div class="metric-value">@Model.Valor.ToString("C")</div></div><span class="status-badge @classe">@Model.Situacao</span></div><dl class="row detail-list mb-0"><dt class="col-sm-4">Cliente</dt><dd class="col-sm-8">@Model.Cobranca.Cliente.Nome</dd><dt class="col-sm-4">Método</dt><dd class="col-sm-8">@Model.Metodo</dd><dt class="col-sm-4">Gateway</dt><dd class="col-sm-8">Juntos Se Faz</dd><dt class="col-sm-4">Referência</dt><dd class="col-sm-8"><code class="reference-code">@Model.Id</code></dd></dl></div></div>
+        <div class="card"><div class="card-header"><div class="fw-bold">Histórico</div><small class="text-secondary">Alterações registradas nesta transação</small></div><ul class="list-group list-group-flush shadow-none rounded-0">@foreach (var evento in Model.Eventos.OrderByDescending(item => item.CriadoEm)) { var classeEvento = $"status-{evento.NovaSituacao.ToString().ToLowerInvariant()}"; <li class="list-group-item d-flex justify-content-between align-items-start gap-3"><div><span class="status-badge @classeEvento">@evento.NovaSituacao</span><div class="mt-2">@evento.Descricao</div></div><small class="cell-muted text-nowrap">@evento.CriadoEm.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small></li> }</ul></div>
+    </div>
+    <div class="col-lg-5">
+        @if (Model.Gateway == MiniPay.Domain.Enumeracoes.GatewayPagamento.JuntosSeFaz) { <div class="alert alert-info"><strong>Ambiente Sandbox</strong><div class="mt-1">Este código é demonstrativo e não realiza movimentação bancária.</div></div> }
+        @if (!string.IsNullOrWhiteSpace(Model.ImagemCodigoPix)) { <div class="card mb-3"><div class="card-body text-center"><img src="@Model.ImagemCodigoPix" alt="QR Code Pix" class="img-fluid" style="max-width:220px" /></div></div> }
+        @if (!string.IsNullOrWhiteSpace(Model.CodigoPix)) { <div class="card"><div class="card-body"><label class="form-label" for="codigo-pix">Pix Copia e Cola</label><textarea id="codigo-pix" class="form-control mb-3" rows="4" readonly>@Model.CodigoPix</textarea><button type="button" class="btn btn-primary w-100" onclick="navigator.clipboard.writeText(document.getElementById('codigo-pix').value); this.textContent='Código copiado!'">Copiar código</button></div></div> }
+        @if (!string.IsNullOrWhiteSpace(Model.UrlCheckout)) { <a class="btn btn-primary w-100 mt-3" href="@Model.UrlCheckout" rel="noopener noreferrer">Abrir checkout</a> }
+    </div>
+</div>

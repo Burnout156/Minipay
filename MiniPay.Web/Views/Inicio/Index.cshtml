@@ -1,0 +1,16 @@
+@model PainelViewModel
+@{ ViewData["Title"] = "Início"; }
+<div class="page-header">
+    <div><h1 class="page-title">Visão geral</h1><p class="page-subtitle">Acompanhe a movimentação do seu ambiente de testes.</p></div>
+    <a class="btn btn-primary" asp-controller="Cobrancas" asp-action="Criar">+ Nova cobrança</a>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card metric-card h-100" style="--metric-glow:#d1fae5"><div class="card-body d-flex justify-content-between align-items-start"><div><div class="metric-label">Total recebido</div><div class="metric-value text-success">@Model.TotalRecebido.ToString("C")</div><div class="cell-muted mt-2">Pagamentos confirmados</div></div><span class="metric-icon" style="--metric-color:#059669;--metric-bg:#ecfdf5">R$</span></div></div></div>
+    <div class="col-md-4"><div class="card metric-card h-100" style="--metric-glow:#fef3c7"><div class="card-body d-flex justify-content-between align-items-start"><div><div class="metric-label">A receber</div><div class="metric-value">@Model.TotalPendente.ToString("C")</div><div class="cell-muted mt-2">Cobranças pendentes</div></div><span class="metric-icon" style="--metric-color:#d97706;--metric-bg:#fffbeb">↗</span></div></div></div>
+    <div class="col-md-4"><div class="card metric-card h-100"><div class="card-body d-flex justify-content-between align-items-start"><div><div class="metric-label">Transações</div><div class="metric-value">@Model.QuantidadePagamentos</div><div class="cell-muted mt-2">Tentativas registradas</div></div><span class="metric-icon">#</span></div></div></div>
+</div>
+<div class="card"><div class="card-header d-flex justify-content-between align-items-center"><div><div class="fw-bold">Últimos pagamentos</div><small class="text-secondary">Movimentações mais recentes</small></div><a class="action-link" asp-controller="Pagamentos" asp-action="Index">Ver todos →</a></div><div class="table-responsive"><table class="table table-hover mb-0">
+    <thead><tr><th>Cliente</th><th>Valor</th><th>Situação</th><th>Data</th></tr></thead><tbody>
+    @if (Model.UltimosPagamentos.Count == 0) { <tr><td colspan="4" class="empty-state"><span class="empty-icon">↗</span>Nenhum pagamento registrado.</td></tr> }
+    @foreach (var pagamento in Model.UltimosPagamentos) { var classe = $"status-{pagamento.Situacao.ToString().ToLowerInvariant()}"; <tr><td><div class="client-name">@pagamento.Cobranca.Cliente.Nome</div><div class="client-email">@pagamento.Cobranca.Descricao</div></td><td class="fw-semibold">@pagamento.Valor.ToString("C")</td><td><span class="status-badge @classe">@pagamento.Situacao</span></td><td class="cell-muted">@pagamento.CriadoEm.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td></tr> }
+    </tbody></table></div></div>

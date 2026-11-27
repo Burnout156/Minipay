@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="MiniPay.Application/MiniPay.Application.csproj" />
+  <Project Path="MiniPay.Domain/MiniPay.Domain.csproj" />
+  <Project Path="MiniPay.Infrastructure/MiniPay.Infrastructure.csproj" />
+  <Project Path="MiniPay.Tests/MiniPay.Tests.csproj" />
+  <Project Path="MiniPay.Web/MiniPay.Web.csproj" />
+</Solution>
