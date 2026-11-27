@@ -86,7 +86,15 @@ dotnet build .\MiniPay.slnx
 dotnet test .\MiniPay.slnx
 ```
 
-Os testes cobrem regras de cliente/cobrança/pagamento e o contrato HTTP do adapter Juntos Se Faz.
+Os 38 testes cobrem objetos de valor, validações de formulário e moeda, cadastro de clientes, criação de cobranças, estados de pagamento, duplicidade de tentativa, falha/timeout do gateway e o contrato HTTP do adapter Juntos Se Faz.
+
+Para gerar a cobertura local:
+
+```powershell
+dotnet test .\MiniPay.Tests --collect:"XPlat Code Coverage" --results-directory TestResults
+```
+
+Na última medição, `MiniPay.Domain` apresentou 97,9% de cobertura de linhas e `MiniPay.Application`, 83,6%. A infraestrutura possui cobertura menor por também incluir migrations, persistência e o adapter legado não ativo.
 
 ## Limitações
 
@@ -94,6 +102,19 @@ Os testes cobrem regras de cliente/cobrança/pagamento e o contrato HTTP do adap
 - O Sandbox devolve códigos Pix não pagáveis e não persiste as criações; detalhes em [docs/GATEWAY.md](docs/GATEWAY.md).
 - Uma chamada real ainda depende do token fornecido após a ativação da conta Sandbox.
 - Autenticação de usuários e deploy não foram implementados.
+
+## Melhorias futuras
+
+### Confirmação da existência de CPF ou CNPJ
+
+Atualmente, `DocumentoFiscal` verifica o formato e os dígitos verificadores. Isso impede números matematicamente inválidos, mas não confirma se o documento foi realmente emitido nem sua situação cadastral na Receita Federal.
+
+Uma futura versão poderá consultar uma fonte oficial mediante contratação e base legal adequada:
+
+- [API oficial de consulta CPF](https://www.gov.br/pt-br/servicos/obter-solucao-de-consulta-de-dados-de-cadastro-de-pessoa-fisica-cpf): serviço do Serpro conectado à Receita Federal; a versão atual exige CPF e data de nascimento.
+- [API oficial de consulta CNPJ](https://www.gov.br/conecta/catalogo/apis/consulta-cnpj): disponível pelo Conecta para órgãos habilitados. O produto comercial do Serpro oferece avaliação temporária, mas não é uma API gratuita permanente.
+
+Antes de implementar, será necessário definir finalidade, base legal e retenção mínima dos dados conforme a LGPD, guardar credenciais fora do repositório, aplicar timeout e tolerância à indisponibilidade e decidir se uma falha externa deve bloquear o cadastro. APIs comunitárias não devem ser tratadas como comprovação oficial de existência.
 
 ## Uso de inteligência artificial
 

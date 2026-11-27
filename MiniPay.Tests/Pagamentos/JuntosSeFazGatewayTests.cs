@@ -46,6 +46,35 @@ public sealed class JuntosSeFazGatewayTests
         Assert.Contains("token Sandbox", excecao.Message);
     }
 
+    [Theory]
+    [InlineData("pending", SituacaoPagamento.Pendente)]
+    [InlineData("declined", SituacaoPagamento.Falhou)]
+    [InlineData("failed", SituacaoPagamento.Falhou)]
+    [InlineData("estado_desconhecido", SituacaoPagamento.Pendente)]
+    public async Task CriarPix_deve_mapear_situacoes_sem_aprovar_estado_desconhecido(
+        string situacaoExterna,
+        SituacaoPagamento situacaoEsperada)
+    {
+        var gateway = CriarGateway(new ManipuladorHttp((_, _) => Resposta(
+            HttpStatusCode.Created,
+            $$"""{"id":"pix_123","status":"{{situacaoExterna}}","pix_code":"PIX_SIMULADO"}""")));
+
+        var resultado = await gateway.CriarPixAsync(CriarPagamento());
+
+        Assert.Equal(situacaoEsperada, resultado.Situacao);
+    }
+
+    [Fact]
+    public async Task CriarPix_deve_rejeitar_situacao_simulada_nao_documentada()
+    {
+        var gateway = CriarGateway(new ManipuladorHttp((_, _) =>
+            throw new InvalidOperationException("A requisição HTTP não deveria ser enviada.")), "cancelled");
+
+        var excecao = await Assert.ThrowsAsync<FalhaGatewayException>(() => gateway.CriarPixAsync(CriarPagamento()));
+
+        Assert.Contains("situação simulada", excecao.Message);
+    }
+
     private static JuntosSeFazGateway CriarGateway(ManipuladorHttp manipulador, string situacao = "") =>
         new(new HttpClient(manipulador) { BaseAddress = new Uri("https://sandbox.exemplo/api/v1/") },
             Options.Create(new JuntosSeFazOpcoes { TokenAcesso = "token-teste", SituacaoSimulada = situacao }));

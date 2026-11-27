@@ -12,6 +12,26 @@ namespace MiniPay.Tests.Servicos;
 public sealed class CobrancaServicoTests
 {
     [Fact]
+    public async Task Criar_deve_persistir_cobranca_com_descricao_normalizada()
+    {
+        await using var ambiente = await AmbienteBanco.CriarAsync();
+        var cliente = new Cliente { Nome = "Cliente", Email = "cliente@teste.com" };
+        ambiente.Contexto.Clientes.Add(cliente);
+        await ambiente.Contexto.SaveChangesAsync();
+        var servico = new CobrancaServico(ambiente.Contexto);
+
+        var cobranca = await servico.CriarAsync(new CobrancaEntrada
+        {
+            ClienteId = cliente.Id, Descricao = "  Serviço mensal  ", Valor = 25.90m
+        });
+
+        Assert.Equal("Serviço mensal", cobranca.Descricao);
+        Assert.Equal(25.90m, cobranca.Valor);
+        Assert.NotEqual(Guid.Empty, cobranca.Id);
+        Assert.Single(ambiente.Contexto.Cobrancas);
+    }
+
+    [Fact]
     public async Task Criar_deve_rejeitar_cliente_inexistente()
     {
         await using var ambiente = await AmbienteBanco.CriarAsync();
@@ -35,6 +55,24 @@ public sealed class CobrancaServicoTests
         await Assert.ThrowsAsync<RegraNegocioException>(() => servico.CriarAsync(new CobrancaEntrada
         {
             ClienteId = cliente.Id, Descricao = "Serviço", Valor = 10.999m
+        }));
+    }
+
+    [Fact]
+    public async Task Criar_deve_rejeitar_vencimento_no_passado()
+    {
+        await using var ambiente = await AmbienteBanco.CriarAsync();
+        var cliente = new Cliente { Nome = "Cliente", Email = "cliente@teste.com" };
+        ambiente.Contexto.Clientes.Add(cliente);
+        await ambiente.Contexto.SaveChangesAsync();
+        var servico = new CobrancaServico(ambiente.Contexto);
+
+        await Assert.ThrowsAsync<RegraNegocioException>(() => servico.CriarAsync(new CobrancaEntrada
+        {
+            ClienteId = cliente.Id,
+            Descricao = "Serviço",
+            Valor = 10m,
+            VencimentoEm = DateTime.UtcNow.Date.AddDays(-1)
         }));
     }
 }

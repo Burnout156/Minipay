@@ -106,6 +106,16 @@ Este documento descreve como o Codex foi utilizado durante o desenvolvimento do 
 
 **Resultado:** o `.gitignore` foi ampliado e o repositório foi inicializado localmente na branch `main`. Nenhum commit ou repositório remoto foi criado automaticamente.
 
+### 13. Validação da existência de CPF e CNPJ
+
+**Sugestão do candidato:** além de validar os dígitos verificadores, avaliar uma consulta que confirmasse se o CPF ou CNPJ realmente existe.
+
+**Raciocínio manifestado:** aumentar a confiabilidade do cadastro, mas somente se houvesse uma API gratuita e apropriada; na ausência dessa opção, registrar a ideia para evolução futura em vez de introduzir uma dependência insegura.
+
+**Pesquisa realizada:** foram consultadas as opções oficiais da Receita Federal, do Governo Digital e do Serpro. A API CNPJ do Conecta é voltada a órgãos habilitados, enquanto o produto comercial possui apenas período de avaliação. A API oficial de CPF requer contratação e, em sua versão atual, também exige data de nascimento e não oferece Sandbox para consultas reais.
+
+**Decisão adotada:** manter nesta versão apenas a validação matemática local e documentar a consulta cadastral como melhoria futura. Não foram integradas APIs comunitárias, pois elas não constituem comprovação oficial e adicionariam riscos de disponibilidade, privacidade e tratamento de dados pessoais.
+
 ## Como o Codex foi utilizado
 
 O Codex auxiliou nas seguintes atividades:
@@ -144,7 +154,9 @@ Ao longo do desenvolvimento foram executados, conforme a etapa:
 - testes do contrato HTTP do adapter Juntos Se Faz;
 - compilação das Razor Views após o acabamento visual.
 
-Na última verificação automatizada registrada, a solução compilou sem erros ou avisos e os 25 testes foram aprovados.
+Na última verificação automatizada registrada, os 38 testes foram aprovados. A medição com Coverlet registrou 97,9% de cobertura de linhas em `MiniPay.Domain`, 83,6% em `MiniPay.Application` e 16,9% em `MiniPay.Infrastructure`. O percentual menor da infraestrutura inclui migrations, persistência e o adapter legado da Pagsmile, que não faz parte do fluxo ativo.
+
+Os testes acrescentados por decisão do candidato priorizam comportamentos observáveis: normalização do cliente, documento incompatível com o tipo selecionado, criação e vencimento da cobrança, cobrança inexistente ou já paga, pagamento aprovado, duplicidade, falha determinada, timeout com resultado incerto e mapeamento seguro dos estados externos. O objetivo não foi apenas aumentar a quantidade de testes, mas proteger as regras que poderiam causar inconsistência financeira ou dificultar a demonstração do projeto.
 
 ## Responsabilidade do candidato
 
