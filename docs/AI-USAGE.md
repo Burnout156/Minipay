@@ -1,69 +1,151 @@
 # Uso de inteligência artificial
 
-## Codex
+## Objetivo deste registro
 
-- Etapa: inspeção inicial e fundação da arquitetura.
-- Finalidade: separar domínio, persistência e apresentação; configurar EF Core com SQLite.
-- Arquivos assistidos: projetos `MiniPay.Domain`, `MiniPay.Infrastructure`, referências do `MiniPay.Web`, configuração e migration inicial.
-- Verificações automatizadas: build da solução, aplicação da migration e inspeção do banco local.
-- Revisão humana: pendente de registro pelo candidato após revisar e compreender as alterações.
+Este documento descreve como o Codex foi utilizado durante o desenvolvimento do MiniPay e diferencia as sugestões da ferramenta das decisões tomadas pelo candidato. O texto abaixo registra o raciocínio que o candidato manifestou durante a construção do projeto; não representa uma alegação de que todo o código foi escrito manualmente.
 
-## Padronização em português e limpeza
+## Linha de raciocínio e decisões do candidato
 
-- Etapa: tradução dos identificadores do domínio, persistência e MVC.
-- Finalidade: facilitar a leitura e explicação do projeto pelo candidato.
-- Limpeza: remoção de páginas e arquivos vazios do template padrão sem uso na aplicação.
-- Verificações automatizadas: recriação da migration, build e inicialização da aplicação.
+### 1. Separação da solução em projetos
 
-## Documentação do código
+**Decisão do candidato:** estruturar a aplicação em projetos separados para apresentação, regras da aplicação, domínio e acesso ao banco de dados.
 
-- Etapa: inclusão de comentários XML nas classes e propriedades principais.
-- Finalidade: melhorar o IntelliSense e facilitar a compreensão das responsabilidades e regras técnicas.
+**Raciocínio manifestado:** como o candidato já havia desenvolvido muitas aplicações MVC, não queria concentrar controllers, regras e persistência em um único projeto. A intenção foi demonstrar conhecimento de separação de responsabilidades sem criar uma arquitetura excessivamente complexa para um desafio júnior.
 
-## Fluxos funcionais e Pagsmile
+**Resultado:** foram organizados os projetos `MiniPay.Web`, `MiniPay.Application`, `MiniPay.Domain`, `MiniPay.Infrastructure` e `MiniPay.Tests`.
 
-- Etapas: clientes, cobranças, pagamentos, dashboard, API, webhook, testes e documentação.
-- Fontes consultadas: documentação oficial da Pagsmile para ambiente, Pix e notificações.
-- Arquivos assistidos: `MiniPay.Application`, serviços e adapter em `MiniPay.Infrastructure`, controllers/views em `MiniPay.Web`, `MiniPay.Tests`, README e documentação do gateway.
-- Verificações: restore, build, migrations, testes automatizados e inicialização HTTP local.
-- Limitação: não foram fornecidas credenciais nem uma URL pública; nenhuma transação Sandbox real foi alegada.
+### 2. Código em português e documentação das classes
 
-## Objetos de valor
+**Decisão do candidato:** utilizar nomes de classes, propriedades e variáveis em português e adicionar comentários nas classes e propriedades principais.
 
-- Etapa: criação de `Moeda` e `DocumentoFiscal` no domínio.
-- Finalidade: restringir a moeda a BRL e validar/normalizar CPF ou CNPJ antes da persistência e integração.
-- Verificações: testes unitários, build e migration do Entity Framework Core.
+**Raciocínio manifestado:** facilitar a leitura, o estudo e a explicação do código durante uma possível entrevista. O candidato priorizou compreender e conseguir defender as decisões do projeto.
 
-## Correção de validação monetária
+**Resultado:** o domínio e os fluxos principais usam termos como `Cliente`, `Cobranca`, `Pagamento`, `SituacaoPagamento` e `DocumentoFiscal`, acompanhados de comentários XML onde são mais relevantes.
 
-- Etapa: substituição de `RangeAttribute` por validação decimal independente de cultura.
-- Motivo: o limite `0.10` não podia ser convertido quando a aplicação utilizava a cultura `pt-BR`.
-- Verificações: renderização da tela de nova cobrança em português e inglês, build e testes.
+### 3. Limpeza do template
 
-## Formulário de documento fiscal
+**Decisão do candidato:** remover arquivos padrão que não seriam usados nem necessários para executar o MiniPay.
 
-- Etapa: inclusão da seleção CPF/CNPJ, máscara visual e validação cruzada entre tipo e número.
-- Finalidade: tornar o campo compreensível e impedir que um CNPJ seja enviado como CPF, ou o inverso.
-- Verificações: testes de modelo, build e renderização da tela de novo cliente.
+**Raciocínio manifestado:** evitar que páginas e arquivos gerados pelo template transmitissem a impressão de código abandonado ou aumentassem desnecessariamente o projeto.
 
-## Navegação e acesso ao Sandbox
+**Resultado:** foram mantidos somente os arquivos úteis para o fluxo implementado.
 
-- Etapa: inclusão dos botões de retorno e criação de cobrança a partir do cliente.
-- Pesquisa: confirmação do processo oficial de onboarding e acesso ao dashboard da Pagsmile.
+### 4. Identificadores com `Guid`
 
-## Integração Juntos Se Faz
+**Questionamento do candidato:** avaliar se `Guid` evitaria confusão ou colisão de identificadores quando comparado a chaves inteiras.
 
-- Etapa: substituição do gateway ativo pelo Sandbox Juntos Se Faz.
-- Fontes consultadas: cadastro e referência oficial da API v1 do provedor.
-- Arquivos assistidos: opções e adapter HTTP, injeção de dependência, serviço de pagamentos, tela de detalhes, configuração, testes, README e `docs/GATEWAY.md`.
-- Decisões: uso de `POST /pix` com token Bearer; estados simulados explícitos; aviso de código Pix não pagável; Pagsmile preservada, porém fora do fluxo ativo.
-- Verificações automatizadas: build e suíte de testes da solução.
-- Limitação: sem token do candidato, não foi realizada nem alegada uma chamada autenticada ao Sandbox.
+**Raciocínio manifestado:** buscar identificadores menos previsíveis e que continuassem únicos caso a aplicação crescesse ou integrasse dados de origens diferentes. Também houve a preocupação com possíveis chaves duplicadas.
 
-## Acabamento visual
+**Decisão adotada:** utilizar `Guid` como identificador interno e estável. A escolha não foi baseada na ideia de que `int` normalmente gera duplicidade — bancos relacionais evitam isso com chaves primárias e identidade —, mas na conveniência de gerar IDs de forma distribuída e utilizá-los como referência interna antes da chamada ao gateway.
 
-- Etapa: reformulação visual responsiva das telas MVC.
-- Finalidade: apresentar o desafio com identidade fintech consistente, melhor hierarquia, acessibilidade e leitura dos estados.
-- Arquivos assistidos: layout compartilhado, folha de estilos, dashboard, listagens, formulários e páginas de detalhes.
-- Decisões: Bootstrap preservado, sem dependências externas; navegação responsiva, badges de situação, estados vazios e ação de copiar o Pix.
-- Verificações automatizadas: compilação Razor e suíte de testes da solução.
+### 5. Moeda como tipo controlado
+
+**Decisão do candidato:** não deixar a moeda como texto livre e, inicialmente, aceitar somente Real brasileiro.
+
+**Raciocínio manifestado:** impedir erros de preenchimento e, ao mesmo tempo, preparar o domínio para uma expansão futura com outras moedas sem precisar reformular todo o modelo.
+
+**Resultado:** foi criado o objeto de valor `Moeda`, restrito a `BRL` nesta versão.
+
+### 6. Documento fiscal como objeto próprio
+
+**Decisão do candidato:** retirar o documento fiscal de uma simples `string` genérica e criar um tipo que representasse CPF ou CNPJ. O upload de imagem foi deliberadamente deixado de fora.
+
+**Raciocínio manifestado:** CPF e CNPJ possuem regras, formatos e significados próprios; por isso, não deveriam depender apenas de um campo de texto. Ao mesmo tempo, o candidato quis manter o desafio simples e não adicionar armazenamento de arquivos sem necessidade.
+
+**Resultado:** foi criado `DocumentoFiscal`, com normalização, identificação do tipo, formatação e validação de CPF/CNPJ. A tela passou a solicitar explicitamente o tipo do documento e aplicar máscara visual.
+
+### 7. Correção do cadastro de cobranças
+
+**Problema identificado pelo candidato:** ao abrir “Nova cobrança”, a aplicação gerava a exceção `0.10 is not a valid value for Decimal`.
+
+**Raciocínio manifestado:** a tela precisava funcionar corretamente na cultura brasileira, em que a apresentação decimal normalmente usa vírgula.
+
+**Resultado:** a validação monetária deixou de depender da conversão cultural problemática do `RangeAttribute` e passou a validar valores decimais de maneira adequada. O fluxo foi recompilado e testado.
+
+### 8. Melhoria da experiência de cadastro
+
+**Problema identificado pelo candidato:** o campo “Documento” era genérico e não deixava claro se deveria receber CPF, CNPJ ou apenas o nome do tipo.
+
+**Raciocínio manifestado:** o formulário deveria orientar o usuário e impedir ambiguidades, não depender de conhecimento prévio sobre a implementação interna.
+
+**Resultado:** foram adicionados seletor CPF/CNPJ, campo numérico com máscara, texto de ajuda e validação cruzada. Também foi incluído botão de retorno após o cadastro bem-sucedido e atalho para criar uma cobrança para o cliente.
+
+### 9. Escolha do gateway de pagamento
+
+**Decisão inicial:** avaliar a Pagsmile para o pagamento Pix.
+
+**Problema identificado pelo candidato:** não estava claro onde criar uma conta de testes na Pagsmile, o que impedia validar a integração de forma prática.
+
+**Nova decisão do candidato:** utilizar o Juntos Se Faz porque o provedor disponibilizava cadastro e token para o ambiente Sandbox que o candidato conseguiria acessar e testar.
+
+**Raciocínio manifestado:** uma integração simples, mas realmente executada contra um Sandbox autenticado, seria mais valiosa para o desafio do que manter uma integração teoricamente mais completa sem acesso às credenciais.
+
+**Resultado:** o gateway ativo passou a ser o Juntos Se Faz, usando `POST /pix`, token Bearer e os cenários documentados `pending`, `approved`, `declined` e `failed`. A Pagsmile foi preservada de forma isolada, mas retirada do fluxo principal.
+
+### 10. Validação real do Sandbox
+
+**Ação do candidato:** criar a conta, configurar o token com User Secrets e executar o pagamento pela interface.
+
+**Evidência observada:** o Sandbox aceitou a requisição, devolveu um identificador e o código `SIMULATED_PIX_NOT_PAYABLE...`. No cenário `approved`, o MiniPay registrou a passagem de `Pendente` para `Pago` e atualizou a cobrança.
+
+**Raciocínio manifestado:** como o ambiente informa que o Pix é simulado, a interface deveria deixar claro que o código não pode ser pago por um aplicativo bancário, evitando uma expectativa incorreta.
+
+### 11. Apresentação visual
+
+**Decisão do candidato:** depois de concluir o fluxo funcional, melhorar a aparência e a apresentação das telas.
+
+**Raciocínio manifestado:** a aplicação já funcionava, mas a interface padrão do Bootstrap ainda parecia um protótipo. Para apresentar o desafio, era importante ter identidade visual consistente e estados fáceis de compreender.
+
+**Resultado:** foram criados cabeçalho com identidade do MiniPay, indicador de Sandbox, cartões de métricas, badges de situação, tabelas e formulários responsivos, estados vazios, páginas de detalhes reorganizadas e botão para copiar o código Pix.
+
+### 12. Preparação para versionamento
+
+**Decisão do candidato:** criar um `.gitignore` completo e iniciar o repositório Git somente depois de proteger arquivos locais.
+
+**Raciocínio manifestado:** evitar versionar banco SQLite, caches das IDEs, pastas de compilação, logs, arquivos temporários e segredos antes do primeiro commit.
+
+**Resultado:** o `.gitignore` foi ampliado e o repositório foi inicializado localmente na branch `main`. Nenhum commit ou repositório remoto foi criado automaticamente.
+
+## Como o Codex foi utilizado
+
+O Codex auxiliou nas seguintes atividades:
+
+- inspeção da solução e leitura das instruções do desafio;
+- proposta e criação da estrutura dos projetos;
+- implementação de entidades, objetos de valor, serviços, persistência e migrations;
+- criação e ajuste de controllers, views e validações;
+- pesquisa da documentação oficial dos gateways;
+- implementação dos adapters de pagamento e configuração segura;
+- elaboração de testes automatizados;
+- investigação de erros apresentados pelo candidato durante a execução;
+- reformulação visual das páginas;
+- atualização do README, documentação do gateway e deste registro;
+- preparação do `.gitignore` e inicialização local do Git.
+
+As sugestões foram direcionadas e revisadas de forma incremental a partir dos testes manuais, dúvidas e decisões do candidato. O Codex não recebeu autorização para publicar o projeto, criar repositório remoto, realizar commit ou armazenar credenciais no código.
+
+## Segurança e credenciais
+
+- O token do Juntos Se Faz foi configurado pelo candidato usando .NET User Secrets.
+- Nenhuma credencial real foi gravada no repositório, no README ou neste documento.
+- O arquivo `.env.example` contém somente nomes de configurações e valores públicos de exemplo.
+- Bancos SQLite locais, `.env`, `secrets.json`, `bin`, `obj` e configurações das IDEs estão protegidos pelo `.gitignore`.
+
+## Verificações realizadas
+
+Ao longo do desenvolvimento foram executados, conforme a etapa:
+
+- restauração e compilação da solução;
+- criação e aplicação de migrations do Entity Framework Core;
+- inicialização local da aplicação MVC;
+- verificações manuais dos cadastros, cobranças e pagamentos;
+- chamada autenticada ao Sandbox realizada pelo candidato pela interface;
+- testes unitários e de integração com SQLite em memória;
+- testes do contrato HTTP do adapter Juntos Se Faz;
+- compilação das Razor Views após o acabamento visual.
+
+Na última verificação automatizada registrada, a solução compilou sem erros ou avisos e os 25 testes foram aprovados.
+
+## Responsabilidade do candidato
+
+As decisões descritas neste documento foram tomadas a partir das necessidades identificadas pelo candidato durante o desenvolvimento. A IA atuou como ferramenta de apoio para implementação, pesquisa, diagnóstico e documentação. A revisão final do código, a explicação das escolhas em entrevista e a publicação do repositório permanecem sob responsabilidade do candidato.
